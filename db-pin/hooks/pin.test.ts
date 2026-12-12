@@ -45,11 +45,12 @@ test('Turso shells and destroys are read for their database', () => {
   expect(tursoTarget('turso db list')).toBeUndefined()
 })
 
-test('Supabase accounts come from env var names, and whoami is read', () => {
-  expect(parseSbAccounts('personal=SUPABASE_TOKEN_PERSONAL, client = SB_CLIENT; bad=1x, =X')).toEqual([
-    { name: 'personal', envVar: 'SUPABASE_TOKEN_PERSONAL' },
-    { name: 'client', envVar: 'SB_CLIENT' },
+test('Supabase accounts map to fixed token slots in order, and whoami is read', () => {
+  expect(parseSbAccounts('personal, client ; bad name, personal')).toEqual([
+    { name: 'personal', envVar: 'SUPABASE_TOKEN_1' },
+    { name: 'client', envVar: 'SUPABASE_TOKEN_2' },
   ])
+  expect(parseSbAccounts('a,b,c,d,e,f,g')).toHaveLength(6)
   expect(parseWhoami('{"email":"me@example.com"}')).toBe('me@example.com')
   expect(parseWhoami('Logged in as me@example.com (id 1)')).toBe('me@example.com')
   expect(parseWhoami('not logged in')).toBeUndefined()

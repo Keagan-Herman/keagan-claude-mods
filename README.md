@@ -96,7 +96,7 @@ These are general versions. Installing is enough for all of them, and the ones t
 | `phase-stepper` | `doneWords` (extra words that mark a phase finished), `stageWords` (extra words that name a phase, such as `fase`) |
 | `downloads-lookup` | `folder` (your Downloads folder if it is not `~/Downloads`; `XDG_DOWNLOAD_DIR` is also read), `triggerWords` (extra words that mean Downloads) |
 | `deploy-diff` | `rules` (your own notes: `path fragment => note`, separated by `;`) |
-| `db-pin` | `accounts` (your Supabase accounts as `name=ENV_VAR` pairs), `supabaseCommand` (how to run the CLI if not `supabase`), `migrationCommand` (text that marks your migration script) |
+| `db-pin` | `accounts` (your Supabase account names in order, up to six; tokens go in `SUPABASE_TOKEN_1` to `SUPABASE_TOKEN_6`), `supabaseCommand` (how to run the CLI if not `supabase`), `migrationCommand` (text that marks your migration script) |
 | `model-router` | `heavyWords`, `lightWords`, `mediumWords`, `riskyWords` |
 | `anime-desktop` | `backdropImage`, `scene` |
 | `quiet-output` | `maxLines` (output up to this many lines passes through, default 80), `extraCommands` (more command starts to condense, such as `make test`) |
@@ -119,8 +119,8 @@ Switching Supabase accounts (the Supabase panel, `/sb`):
 
 1. Install the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started).
 2. For each account, create a personal access token in the Supabase dashboard (Account, Access Tokens).
-3. Save each token as a user environment variable, for example in PowerShell: `[Environment]::SetEnvironmentVariable('SUPABASE_TOKEN_PERSONAL', '<token>', 'User')`. Restart Claude Code so it sees them.
-4. Set the `accounts` setting to the names and variables, for example `personal=SUPABASE_TOKEN_PERSONAL, client=SUPABASE_TOKEN_CLIENT`. Settings hold only the variable names, never a token.
+3. Set the `accounts` setting to your account names in order, for example `personal, client`. Settings hold only names, never a token.
+4. Save the first account's token as the user environment variable `SUPABASE_TOKEN_1`, the second as `SUPABASE_TOKEN_2`, and so on (up to six), for example in PowerShell: `[Environment]::SetEnvironmentVariable('SUPABASE_TOKEN_1', '<token>', 'User')`. Restart Claude Code so it sees them. The names are fixed because a mod may read only environment variables named in its code.
 5. Press **Switch** on an account card. It runs `supabase login --token` with that account's token, which changes the CLI's login for the whole machine, like `gh auth switch`. The repo remembers the account, and a Supabase CLI command from a different one is blocked until you switch back.
 
 The Supabase MCP server and the official Supabase plugin keep their own sign-in, which the panel does not change. To move them to another account, run `/mcp` and sign in again. The token is passed to the CLI as a command argument, so it is visible to other programs on your machine for the moment the login runs.

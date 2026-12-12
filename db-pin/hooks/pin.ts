@@ -78,14 +78,15 @@ export const tursoTarget = (command: string): { db: string; isWrite: boolean } |
 
 export type SbAccount = { name: string; envVar: string }
 
-// The `accounts` setting: "personal=SUPABASE_TOKEN_PERSONAL, client=SUPABASE_TOKEN_CLIENT".
-// Only the names of environment variables live in settings, never a token.
+// The mod API reads only environment variables named in the code, so tokens live in fixed slots:
+// the first account named in settings uses SUPABASE_TOKEN_1, the second SUPABASE_TOKEN_2, up to six.
+export const SB_SLOTS = 6
+
 export const parseSbAccounts = (text: unknown): SbAccount[] =>
-  String(text ?? '')
-    .split(/[,;\n]+/)
-    .map(p => p.split('='))
-    .filter(p => p.length === 2 && /^[\w-]+$/.test(p[0]!.trim()) && /^[A-Za-z_]\w*$/.test(p[1]!.trim()))
-    .map(p => ({ name: p[0]!.trim(), envVar: p[1]!.trim() }))
+  [...new Set(String(text ?? '').split(/[,;\n]+/).map(n => n.trim()))]
+    .filter(n => /^[\w-]+$/.test(n))
+    .slice(0, SB_SLOTS)
+    .map((name, i) => ({ name, envVar: `SUPABASE_TOKEN_${i + 1}` }))
 
 // `supabase whoami` output, as JSON or text: the account's email, if it shows one.
 export const parseWhoami = (out: string): string | undefined => {

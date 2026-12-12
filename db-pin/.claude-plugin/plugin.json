@@ -13,7 +13,7 @@
     "accounts": {
       "type": "string",
       "title": "Supabase accounts",
-      "description": "Comma-separated name=ENV_VAR pairs. Each environment variable holds a Supabase personal access token for that account; the token itself never goes in settings. Example: personal=SUPABASE_TOKEN_PERSONAL, client=SUPABASE_TOKEN_CLIENT.",
+      "description": "Comma-separated account names, up to six, in order. The first account's Supabase personal access token goes in the environment variable SUPABASE_TOKEN_1, the second in SUPABASE_TOKEN_2, and so on; tokens never go in settings. Example: personal, client.",
       "default": ""
     },
     "supabaseCommand": {

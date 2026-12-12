@@ -59,8 +59,28 @@ const refreshWho = async ($: EngineInterface) => {
 
 // Signs the Supabase CLI in as another account with the token in that account's environment variable.
 // The token goes from the environment straight to the CLI; it is never shown to the model or stored here.
+// Each slot is read by its literal name, which the mod API requires.
+const tokenIn = async ($: EngineInterface, envVar: string): Promise<string | undefined> => {
+  switch (envVar) {
+    case 'SUPABASE_TOKEN_1':
+      return $.env.get('SUPABASE_TOKEN_1')
+    case 'SUPABASE_TOKEN_2':
+      return $.env.get('SUPABASE_TOKEN_2')
+    case 'SUPABASE_TOKEN_3':
+      return $.env.get('SUPABASE_TOKEN_3')
+    case 'SUPABASE_TOKEN_4':
+      return $.env.get('SUPABASE_TOKEN_4')
+    case 'SUPABASE_TOKEN_5':
+      return $.env.get('SUPABASE_TOKEN_5')
+    case 'SUPABASE_TOKEN_6':
+      return $.env.get('SUPABASE_TOKEN_6')
+    default:
+      return undefined
+  }
+}
+
 const switchAccount = async ($: EngineInterface, a: SbAccount) => {
-  const token = await $.env.get(a.envVar)
+  const token = await tokenIn($, a.envVar)
 
   if (!token) {
     $.ui.toast(`db-pin: ${a.envVar} is not set. Add the access token for ${a.name} as that environment variable, then restart.`)
