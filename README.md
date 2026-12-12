@@ -25,7 +25,7 @@ In the desktop app, where `/plugin` does not run: click + next to the prompt box
 | Mod | What it does |
 | --- | --- |
 | `git-guard` | Blocks `git push` unless that turn's prompt asked for one (say "push", or press **Allow push**; "dont push" counts as no, and "push" inside a feature name such as "push notifications" or "push token" does not count). A push wrapped in another shell (`bash -c "git push"`, `pwsh -Command "git push"`, `cmd /c`) is caught too. A **GitHub** panel (opened at session start, or with `/gh`) shows each `gh` account as a card with a coloured initial badge, an **ACTIVE** tag on the current one and **Switch** on the others, a **LOCKED** / **ARMED** push block with its button, and the repo's branch, uncommitted files and ahead/behind counts. If the surface cannot place the panel, one **GitHub** button above the prompt opens it. A push is blocked if the repo was last used with a different account. The status line shows branch, uncommitted and unpushed counts. Stops the model adding its own author line to commits and PRs. Needs `git` and the GitHub CLI (`gh`) signed in. |
-| `db-pin` | `/dbpin <project-ref> [label]` pins a repo and branch to one Supabase project. Supabase writes through the Supabase MCP server aimed at any other project are blocked. A band shows the pin and the last migration applied. `/dbpin off` removes it. |
+| `db-pin` | `/dbpin <project-ref> [label]` pins a repo and branch to one Supabase project, and `/dbpin turso <db>` to one Turso database. Writes aimed anywhere else are blocked, whether they go through the Supabase MCP server, the Supabase CLI (`db push`, `functions deploy`, `secrets set` and the like) or `turso db shell` and `turso db destroy`. A **Supabase** panel (`/sb`) lists your Supabase accounts with **Switch** on each, like the GitHub panel: switching signs the Supabase CLI in with that account's token, and the repo remembers it, so a CLI command from a different account is blocked. A band shows the pin, the last migration applied and the active account. `/dbpin off` removes the pin. |
 | `deploy-diff` | After a `git commit`, a card under the commit row lists what needs deploying: the `firebase deploy --only ...` command for the changed targets, new Supabase or Drizzle migrations to apply by hand (or a Drizzle schema change with no migration), new env variables to set in Vercel, Expo config that needs a new native build, and new scripts to run. Knows Firebase, Supabase, Vercel, Drizzle (Turso or any SQL) and Expo projects; other stacks take your own rules. |
 | `phase-stepper` | After a turn that finishes a phase or batch, suggests the next prompt in the empty box (Tab to take it), with a local-commit step when files are uncommitted. |
 | `downloads-lookup` | When a prompt mentions your Downloads folder, finds files and folders whose names match the prompt and gives the model their paths so it does not search. It attaches paths only and never reads file contents. |
@@ -54,7 +54,7 @@ Install, reload, and these work with no further steps. What you do with each:
 | Mod | How to use it |
 | --- | --- |
 | `git-guard` | Work as normal. When the model tries a `git push` you did not ask for, it is blocked and told why. Say "push" in your prompt, or press **Allow push** in the **GitHub** panel (`/gh` reopens it), to let one through. Press **Switch** on an account card to change the `gh` account. |
-| `db-pin` | Once per repo and branch, run `/dbpin <project-ref> [label]`. After that, Supabase MCP writes aimed at any other project are blocked, and a band shows the pin and the last migration. `/dbpin off` removes it. |
+| `db-pin` | Once per repo and branch, run `/dbpin <project-ref> [label]` (and `/dbpin turso <db>` for Turso). After that, writes aimed at any other project are blocked, and a band shows the pin and the last migration. `/sb` opens the Supabase panel to switch account. `/dbpin off` removes the pin. |
 | `deploy-diff` | Commit as normal. A card under the commit row lists what to deploy or run by hand. Add your own notes with the `rules` setting. |
 | `phase-stepper` | When a turn ends saying a phase or batch is done, the next prompt is suggested in the empty box. Press Tab to take it, or type your own. |
 | `downloads-lookup` | Mention your Downloads folder and a file name in a prompt ("look at the Q3 report in my downloads"). The matching paths are attached, so the model does not go searching. |
@@ -68,6 +68,7 @@ Honest notes on how far each has been checked.
 
 - Every mod has tests, type-checks and validates, and all of them have been tried on a real screen. The tests check that what a mod draws is valid on each surface. They cannot show how it looks.
 - Tested on Claude Code 2.1.322 on Windows 11. Other versions and systems are untested. The plugin API is early-access, so a newer release may change things. A feature the host does not offer (for example the desktop backdrop, or a panel a surface cannot place) is skipped and the rest of the mod still works.
+- `db-pin` 0.3.0: the CLI, Turso and account rules are tested (`pin.test.ts`), but the panel and the new guards have not been run in a real session yet. `supabase whoami` output is read for an email, so the panel may show only the account name if the CLI prints it differently.
 - `dashboard`: its rate-limit rows appear only where the engine reports them (subscription accounts), and its cost figure only where the host keeps a ledger.
 - `model-router`: the word lists that decide light, ordinary and heavy are a first guess. Since 0.3.0 the heavy list is narrower, so less work lands on Opus; only its rules (`route.test.ts`) were run for that change, not its engine tests. Run `/route` after some use and add your own words in the mod's settings where it misjudged. It cannot change the model of your own turns, only advise. The miss counter counts each Haiku agent at most once (any failed tool call in it counts), and two misses move that agent type to Sonnet for good.
 - Language: the built-in keywords are English. `git-guard`, `phase-stepper`, `downloads-lookup` and `model-router` take extra words in any language in their settings. `downloads-lookup` matches file names in any script, but splits the prompt on spaces, so Chinese, Japanese and Korean prompts match only whole-word runs.
@@ -84,7 +85,7 @@ These are general versions. Installing is enough for all of them, and the ones t
 | `phase-stepper` | `doneWords` (extra words that mark a phase finished), `stageWords` (extra words that name a phase, such as `fase`) |
 | `downloads-lookup` | `folder` (your Downloads folder if it is not `~/Downloads`; `XDG_DOWNLOAD_DIR` is also read), `triggerWords` (extra words that mean Downloads) |
 | `deploy-diff` | `rules` (your own notes: `path fragment => note`, separated by `;`) |
-| `db-pin` | `migrationCommand` (text that marks your migration script) |
+| `db-pin` | `accounts` (your Supabase accounts as `name=ENV_VAR` pairs), `supabaseCommand` (how to run the CLI if not `supabase`), `migrationCommand` (text that marks your migration script) |
 | `model-router` | `heavyWords`, `lightWords`, `mediumWords`, `riskyWords` |
 | `anime-desktop` | `backdropImage`, `scene` |
 
@@ -98,7 +99,17 @@ These are general versions. Installing is enough for all of them, and the ones t
 
 ### db-pin
 
-Run `/dbpin <project-ref> [label]` once on each branch you want locked. A project ref is the 20 lowercase letters in your Supabase project URL. It guards writes made through the Supabase MCP server, so that server has to be connected. It does not guard scripts or the Supabase CLI. It is for Supabase only, so it does nothing for other databases. If your migration script is not called `apply-migration`, set `migrationCommand` so its runs show in the band.
+Run `/dbpin <project-ref> [label]` once on each branch you want locked. A project ref is the 20 lowercase letters in your Supabase project URL. It guards writes made through the Supabase MCP server and through the Supabase CLI. A CLI write on a pinned branch must name the project with `--project-ref`, so the target is never a guess. For Turso, `/dbpin turso <db>` blocks `turso db shell` writes and `turso db destroy` aimed at any other database. Migration scripts guard their own target. If your migration script is not called `apply-migration`, set `migrationCommand` so its runs show in the band.
+
+Switching Supabase accounts (the Supabase panel, `/sb`):
+
+1. Install the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started).
+2. For each account, create a personal access token in the Supabase dashboard (Account, Access Tokens).
+3. Save each token as a user environment variable, for example in PowerShell: `[Environment]::SetEnvironmentVariable('SUPABASE_TOKEN_PERSONAL', '<token>', 'User')`. Restart Claude Code so it sees them.
+4. Set the `accounts` setting to the names and variables, for example `personal=SUPABASE_TOKEN_PERSONAL, client=SUPABASE_TOKEN_CLIENT`. Settings hold only the variable names, never a token.
+5. Press **Switch** on an account card. It runs `supabase login --token` with that account's token, which changes the CLI's login for the whole machine, like `gh auth switch`. The repo remembers the account, and a Supabase CLI command from a different one is blocked until you switch back.
+
+The Supabase MCP server and the official Supabase plugin keep their own sign-in, which the panel does not change. To move them to another account, run `/mcp` and sign in again. The token is passed to the CLI as a command argument, so it is visible to other programs on your machine for the moment the login runs.
 
 ### deploy-diff
 

@@ -1,13 +1,25 @@
 {
   "name": "db-pin",
-  "version": "0.2.0",
-  "description": "Pins each repo and branch to one Supabase project, blocks writes aimed anywhere else, and shows the pin and the last migration applied.",
+  "version": "0.3.0",
+  "description": "Pins each repo and branch to one Supabase project (and optionally one Turso database), blocks writes aimed anywhere else through the Supabase MCP server, the Supabase CLI or the Turso CLI, switches the Supabase CLI between your accounts from a panel, and shows the pin and the last migration applied.",
   "types": "./types/index.d.ts",
   "userConfig": {
     "migrationCommand": {
       "type": "string",
       "title": "Migration script name",
       "description": "Text in the command that marks your migration script, so a run of it is recorded in the band. Default: apply-migration.",
+      "default": ""
+    },
+    "accounts": {
+      "type": "string",
+      "title": "Supabase accounts",
+      "description": "Comma-separated name=ENV_VAR pairs. Each environment variable holds a Supabase personal access token for that account; the token itself never goes in settings. Example: personal=SUPABASE_TOKEN_PERSONAL, client=SUPABASE_TOKEN_CLIENT.",
+      "default": ""
+    },
+    "supabaseCommand": {
+      "type": "string",
+      "title": "Supabase CLI command",
+      "description": "How to run the Supabase CLI if plain supabase is not on your PATH, for example supabase.exe. Default: supabase.",
       "default": ""
     }
   }
