@@ -1,0 +1,35 @@
+{
+  "name": "cache-guard",
+  "version": "0.1.0",
+  "description": "Warns before prompt cache rewrites that cost a lot: resuming a session whose cache has expired, switching model on a big context (asks first, with the token count and cost), and prompting after the cache expired mid-session. Adds nothing to Claude's context.",
+  "userConfig": {
+    "minTokens": {
+      "type": "number",
+      "title": "Smallest context worth a warning",
+      "description": "Warn only when the context is at least this many tokens (or costs at least the minimum below). Default 60000.",
+      "default": 60000,
+      "min": 1000
+    },
+    "minCost": {
+      "type": "number",
+      "title": "Smallest cost worth a warning (USD)",
+      "description": "Warn when Claude Code estimates the cache rewrite at least this many dollars. Default 0.25.",
+      "default": 0.25,
+      "min": 0
+    },
+    "cacheMinutes": {
+      "type": "number",
+      "title": "Cache lifetime in minutes",
+      "description": "How long the prompt cache lasts, for the mid-session idle warning: 5 for most sessions, 60 where your plan has the one-hour cache.",
+      "default": 5,
+      "min": 1,
+      "max": 120
+    },
+    "idleWarning": {
+      "type": "boolean",
+      "title": "Idle warning",
+      "description": "Say when a prompt goes to an expired cache mid-session. Off leaves only the resume and model-switch checks.",
+      "default": true
+    }
+  }
+}

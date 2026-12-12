@@ -1,0 +1,14 @@
+{
+  "description": "Warns before prompt cache rewrites that cost a lot: resuming a stale session, switching model on a big context, and prompting after the cache expired",
+  "hooks": {
+    "SessionStart": [
+      { "matcher": "resume|fork", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.mjs\"", "timeout": 10 }] }
+    ],
+    "PreModelSwitch": [
+      { "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.mjs\"", "timeout": 10 }] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/hook.mjs\"", "timeout": 10 }] }
+    ]
+  }
+}

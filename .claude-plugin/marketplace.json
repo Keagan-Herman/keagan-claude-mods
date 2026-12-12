@@ -37,6 +37,10 @@
       "source": "./quiet-output"
     },
     {
+      "name": "cache-guard",
+      "source": "./cache-guard"
+    },
+    {
       "name": "cosmos-terminal",
       "source": "./cosmos-terminal"
     },
