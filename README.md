@@ -2,6 +2,12 @@
 
 Small Claude Code mods (function-hook plugins). Some remove repeated manual work, and some restyle the terminal, the VS Code extension and the desktop app. Each installs on its own, so take only the ones you want. They are early-access: the plugin API they use can change between Claude Code releases.
 
+## What it is
+A collection of small Claude Code plugins that each install on their own. Some cut repeated manual work (a push guard with GitHub account switching, a Supabase project pin, deploy hints, next-step suggestions, a model router, a dashboard), and some restyle the terminal, VS Code extension and desktop app.
+
+## Who it is for
+Claude Code users who want to pick individual mods for their own workflow. They are early access and depend on a plugin API that can change between releases.
+
 ## Install
 
 At the prompt of a terminal session:
