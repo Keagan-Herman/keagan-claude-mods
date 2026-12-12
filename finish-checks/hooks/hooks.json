@@ -1,0 +1,11 @@
+{
+  "description": "Formats the files Claude edited and type-checks them when Claude finishes, sending it back once to fix errors in those files",
+  "hooks": {
+    "PostToolUse": [
+      { "matcher": "Edit|Write|MultiEdit", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/record.mjs\"", "timeout": 10 }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/finish.mjs\"", "timeout": 240 }] }
+    ]
+  }
+}

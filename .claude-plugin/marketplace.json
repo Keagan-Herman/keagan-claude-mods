@@ -41,6 +41,10 @@
       "source": "./cache-guard"
     },
     {
+      "name": "finish-checks",
+      "source": "./finish-checks"
+    },
+    {
       "name": "cosmos-terminal",
       "source": "./cosmos-terminal"
     },

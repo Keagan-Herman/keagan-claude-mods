@@ -45,6 +45,7 @@ These use Claude Code's standard hooks (a `hooks/hooks.json` and a small Node sc
 | --- | --- |
 | `quiet-output` | Before a noisy Bash command runs (tests, builds, `tsc`, lint, installs, `flutter test`, `dotnet build` and the like), wraps it so its output passes through a filter. Output over 80 lines is cut to the error and failure lines with two lines after each, plus the last 25 lines where the summary is, and a note gives the path of the full log in your temp folder. The exit code is kept. Commands that already pipe, watch, run in the background or contain `QUIET=0` are left alone. |
 | `cache-guard` | Warns before a prompt cache rewrite that costs a lot. On resuming a session whose cache has expired, it says how many tokens the first prompt will re-send and suggests `/clear` for new work. On `/model` with a warm cache and a big context, it asks first, with the token count and Claude Code's cost estimate (outside the `/model` picker the switch goes ahead, with the note shown). Mid-session, when a prompt goes in after the cache has expired, it says so, so the next break can start with `/compact`. Nothing is added to Claude's context. |
+| `finish-checks` | When Claude finishes a turn, formats the files it edited with the project's own Prettier (and `dart format` for Dart), then type-checks them with the project's `tsc --noEmit` and `dart analyze`. If the files it changed have errors, Claude is sent back once to fix them, so you stop getting "done" on code that does not compile. Errors that were already elsewhere in the project are ignored. Formatting at the end rather than after every edit keeps Claude's later edits from failing on a file that changed under it. |
 
 ## Look-and-feel mods
 
@@ -99,6 +100,7 @@ These are general versions. Installing is enough for all of them, and the ones t
 | `anime-desktop` | `backdropImage`, `scene` |
 | `quiet-output` | `maxLines` (output up to this many lines passes through, default 80), `extraCommands` (more command starts to condense, such as `make test`) |
 | `cache-guard` | `minTokens` (smallest context worth a warning, default 60000), `minCost` (smallest estimated rewrite cost in dollars, default 0.25), `cacheMinutes` (5, or 60 if your plan has the one-hour cache), `idleWarning` (on by default) |
+| `finish-checks` | `format` (on), `eslintFix` (run the project's ESLint with `--fix` first, off), `verify` (type-check before finishing, on) |
 
 ### git-guard
 
@@ -134,6 +136,10 @@ Nothing to set up beyond Node on the PATH. The wrapped command runs as `set -o p
 
 Nothing to set up. The resume and `/model` checks use figures Claude Code hands to hooks (context tokens, whether the cache is warm, the estimated rewrite cost), so they need a release that sends them (2.1.251 or later for resume). The idle check reads the end of the session transcript for the last reply's time and size. A warning never blocks a prompt; only the `/model` check asks, and only in the interactive picker.
 
+### finish-checks
+
+Nothing to install: it runs Prettier, ESLint and TypeScript from the project's own `node_modules` with Node, and `dart` from the PATH. A project without one of them skips that step. The type-check runs once per turn and can take a while on a big project; turn `verify` off for a repo where that is too slow. A Stop hook cannot see edits made through Bash, so files changed by a script are not checked.
+
 ### anime-desktop: your own backdrop image
 
 In Claude Code settings, set the mod's `backdropImage` option to the absolute path of a `.jpg`, `.png` or `.webp` you have the right to use. The backdrop is an SVG that the desktop caps at about 128 KB, so the picture must be at most about 95 KB. Resize it first (for example 1280 pixels wide at moderate quality in WebP). If it is too big, the mod says so and uses the built-in scene. The `scene` option picks `burst`, `aura` or `stadium`. Do not commit images you do not own to this repository.
@@ -148,7 +154,7 @@ Copy the repo, change the files, then run `claude plugin validate <mod>` and `cl
 
 ## Checks
 
-Each mod has a small test file. Run `claude plugin test <mod>` and `claude plugin validate <mod>` inside the folder. The standard-hook plugins test with Node: `node --test quiet-output/scripts/*.test.mjs cache-guard/scripts/*.test.mjs`.
+Each mod has a small test file. Run `claude plugin test <mod>` and `claude plugin validate <mod>` inside the folder. The standard-hook plugins test with Node: `node --test quiet-output/scripts/*.test.mjs cache-guard/scripts/*.test.mjs finish-checks/scripts/*.test.mjs`.
 
 ## Software factory
 
