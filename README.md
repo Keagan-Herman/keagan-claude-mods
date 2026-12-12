@@ -149,6 +149,10 @@ In Claude Code settings, set the mod's `backdropImage` option to the absolute pa
 
 Copy the repo, change the files, then run `claude plugin validate <mod>` and `claude plugin test <mod>`. Load your copy without installing by starting a session with `claude --plugin-dir <path-to-mod>`. Each mod has a `tsconfig.json` for editor type checking; `claude plugin test <mod>` generates the `.claude-plugin/types/` folder it points at.
 
+## dotclaude: personal setup
+
+`dotclaude/` holds a lean global `CLAUDE.md`, path-scoped Flutter and TypeScript rules, a cheap Haiku lookup agent, a settings example (subagents on Sonnet, lower output caps, pre-allowed test commands) and `sync.ps1` to install them into `~/.claude` or save them back. It also lists the language-server and Supabase plugins worth adding. See `dotclaude/README.md`. These are plain files, not a plugin, and nothing is installed for you.
+
 ## Contributing
 
 `CLAUDE.md` in this repo lists the habits for changing it: update this README in the same commit as any change, run the secrets scan and check for personal details before committing, add each new mod to `.claude-plugin/marketplace.json` and the tables above, and validate and test every mod you touch. Claude Code reads that file automatically when a session starts in this folder.
