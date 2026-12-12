@@ -21,7 +21,18 @@ test('light, ordinary and heavy work land on the model the table says', () => {
   expect(judge('add a test for the parser').tier).toBe('sonnet')
   expect(judge('why does checkout fail on mobile').tier).toBe('opus')
   expect(judge('refactor the data layer across the codebase').tier).toBe('opus')
-  expect(judge('apply the migration and check the schema').tier).toBe('opus')
+  expect(judge('apply the migration and check the schema').tier).toBe('sonnet')
+  expect(judge('design the database schema for invites').tier).toBe('opus')
+})
+
+test('common words alone no longer send work to Opus', () => {
+  expect(judge('plan the next phase of the landing page').tier).not.toBe('opus')
+  expect(judge('add an author field to the post card').tier).toBe('sonnet')
+  expect(judge('update the design tokens for the buttons').tier).toBe('sonnet')
+  expect(judge('why is this file in src/lib').tier).not.toBe('opus')
+  expect(judge('add authentication with Google and GitHub').tier).toBe('opus')
+  expect(judge('find the push notifications setup').tier).toBe('haiku')
+  expect(judge('show the drizzle migrations folder').tier).toBe('sonnet')
 })
 
 test('heavy beats light, and risky or long work is never Haiku', () => {

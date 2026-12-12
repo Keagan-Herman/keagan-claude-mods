@@ -2,12 +2,17 @@ export type Tier = 'haiku' | 'sonnet' | 'opus'
 
 export type Verdict = { tier: Tier; reason: string; sure: boolean }
 
-// Heavy work: unknown causes, design, many files, anything costly to get wrong.
+// Heavy work: unknown causes, system design, wide changes, anything costly to get wrong.
+// Kept narrow on purpose: common words like "plan", "design" or "why" alone are not heavy, and
+// "auth" is spelled out so "author" does not match.
 const HEAVY =
-  /\b(why|root cause|investigate|debug\w*|design|architect\w*|plan|refactor\w*|rewrite|trade-?offs?|migrat\w*|security|vulnerab\w*|auth\w*|payments?|stripe|across the (code ?base|repo)|all (the )?files|every file|race condition|deadlock)\b/i
+  /\b(root cause|investigate|debug\w*|architect\w*|(?:system|api|schema|database) design|design (?:an? |the )?(?:[a-z]+ )?(?:system|schema|architecture|data model)|refactor\w* (?:the|all|across)|rewrite (?:the|all)|trade-?offs?|security (?:review|audit|hole|issue)|vulnerab\w*|authentication|authori[sz]ation|payments?|stripe|across the (code ?base|repo)|all (the )?files|every file|race condition|deadlock|memory leak)\b/i
+
+// "why does X fail" is an unknown cause; "why is this file here" is not.
+const WHY_BROKEN = /\bwhy\b.{0,80}\b(fail\w*|break\w*|broken|crash\w*|error\w*|hang\w*|slow|wrong|flaky|leak\w*)\b/i
 
 // Touching a database, a deploy or a push: never below Sonnet.
-const RISKY = /\b(supabase|firebase|database|sql|deploy\w*|push|production|rls|schema)\b/i
+const RISKY = /\b(supabase|firebase|turso|drizzle|database|sql|migrat\w*|deploy\w*|git push|production|rls|schema)\b/i
 
 // Light work: finding, listing, reading, tiny edits.
 const LIGHT =
@@ -45,10 +50,13 @@ export type Extra = { heavy?: RegExp | null; light?: RegExp | null; medium?: Reg
 const hit = (re: RegExp, extra: RegExp | null | undefined, text: string) =>
   (re.exec(text) ?? extra?.exec(text))?.[0].toLowerCase()
 
+const heavyHit = (text: string, extra: RegExp | null | undefined) =>
+  hit(HEAVY, extra, text) ?? (WHY_BROKEN.test(text) ? 'unknown cause' : undefined)
+
 // Rules only, so no tokens. `sure` is false when no rule had a view; the caller may then ask a model.
 export const judge = (text: string, subagentType?: string, x: Extra = {}): Verdict => {
   let v: Verdict
-  const heavy = hit(HEAVY, x.heavy, text)
+  const heavy = heavyHit(text, x.heavy)
   const light = hit(LIGHT, x.light, text)
   const medium = hit(MEDIUM, x.medium, text)
 
