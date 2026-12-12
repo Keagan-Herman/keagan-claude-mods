@@ -1,7 +1,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import { CYAN, LABELS, RED, YELLOW, agentRows, bar, meter, describeCall, fmtDuration, fmtTokens, hitRate, levelColor, resetsIn, topTools } from './dash'
+import { CYAN, LABELS, RED, YELLOW, agentRows, bar, meter, describeCall, fmtDuration, fmtTokens, hitRate, isCacheMiss, levelColor, resetsIn, topTools } from './dash'
 import { PETS, assignPets, petFrame } from './pets'
 
 const isOpen = atom({ plugin: 'dashboard', key: 'isOpen' } as const, false)
@@ -139,6 +139,7 @@ export const register: Register = on => {
         ms: e.durationMs,
         out: e.usage?.output_tokens ?? 0,
         hit: e.usage ? hitRate(e.usage) : 0,
+        wrote: e.usage?.cache_creation_input_tokens ?? 0,
       }))
       await update($, stats, s => ({ ...s, turns: s.turns + 1 }))
       await refreshGit($)
@@ -297,6 +298,13 @@ export const register: Register = on => {
         {row(
           'TURN',
           <Text>{last ? `${fmtDuration(last.ms)} | ${fmtTokens(last.out)} out | cache ${last.hit}%` : 'none yet'}</Text>,
+          last?.wrote ? (
+            <Text color={isCacheMiss(last) ? YELLOW : undefined} dimColor={!isCacheMiss(last)}>
+              {` | wrote ${fmtTokens(last.wrote)}${isCacheMiss(last) ? ' (cache miss)' : ''}`}
+            </Text>
+          ) : (
+            <Text>{''}</Text>
+          ),
           <Text dimColor>{total === null ? '' : `  session $${total.toFixed(2)}`}</Text>,
         )}
         {row(

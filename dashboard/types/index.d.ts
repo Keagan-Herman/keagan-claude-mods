@@ -12,7 +12,7 @@ export type DashContext = { tokens: number; window: number; percent: number }
 
 export type DashLimit = { kind: string; percentUsed: number; resetsAt?: string }
 
-export type DashTurn = { ms: number; out: number; hit: number }
+export type DashTurn = { ms: number; out: number; hit: number; wrote?: number }
 
 export type DashStats = {
   startedAt: number
