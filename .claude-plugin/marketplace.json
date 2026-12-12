@@ -1,16 +1,60 @@
 {
   "name": "keagan-claude-mods",
-  "owner": { "name": "Keagan-Herman" },
+  "owner": {
+    "name": "Keagan-Herman"
+  },
   "plugins": [
-    { "name": "git-guard", "source": "./git-guard" },
-    { "name": "db-pin", "source": "./db-pin" },
-    { "name": "deploy-diff", "source": "./deploy-diff" },
-    { "name": "phase-stepper", "source": "./phase-stepper" },
-    { "name": "downloads-lookup", "source": "./downloads-lookup" },
-    { "name": "dashboard", "source": "./dashboard" },
-    { "name": "model-router", "source": "./model-router" },
-    { "name": "cosmos-terminal", "source": "./cosmos-terminal" },
-    { "name": "cyberpunk-vscode", "source": "./cyberpunk-vscode" },
-    { "name": "anime-desktop", "source": "./anime-desktop" }
+    {
+      "name": "git-guard",
+      "source": "./git-guard"
+    },
+    {
+      "name": "db-pin",
+      "source": "./db-pin"
+    },
+    {
+      "name": "deploy-diff",
+      "source": "./deploy-diff"
+    },
+    {
+      "name": "phase-stepper",
+      "source": "./phase-stepper"
+    },
+    {
+      "name": "downloads-lookup",
+      "source": "./downloads-lookup"
+    },
+    {
+      "name": "dashboard",
+      "source": "./dashboard"
+    },
+    {
+      "name": "model-router",
+      "source": "./model-router"
+    },
+    {
+      "name": "quiet-output",
+      "source": "./quiet-output"
+    },
+    {
+      "name": "cache-guard",
+      "source": "./cache-guard"
+    },
+    {
+      "name": "finish-checks",
+      "source": "./finish-checks"
+    },
+    {
+      "name": "cosmos-terminal",
+      "source": "./cosmos-terminal"
+    },
+    {
+      "name": "cyberpunk-vscode",
+      "source": "./cyberpunk-vscode"
+    },
+    {
+      "name": "anime-desktop",
+      "source": "./anime-desktop"
+    }
   ]
 }

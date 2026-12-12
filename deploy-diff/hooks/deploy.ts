@@ -1,7 +1,7 @@
 // Pure helpers, kept apart from the engine so deploy.test.ts needs nothing else.
 
 export type Change = { status: string; path: string }
-export type Stack = { firebase: boolean; supabase: boolean }
+export type Stack = { firebase: boolean; supabase: boolean; vercel?: boolean; drizzle?: boolean; expo?: boolean }
 
 // `git show --name-status --pretty=format: HEAD`: "M\tpath", "R100\told\tnew".
 export const parseChanges = (out: string): Change[] =>
@@ -32,7 +32,7 @@ export const parseRules = (text: unknown): Rule[] =>
     .filter(r => r.length === 2 && r[0]!.trim() && r[1]!.trim())
     .map(r => [r[0]!.trim(), r[1]!.trim()] as Rule)
 
-// ponytail: path rules for Firebase and Supabase, plus the person's own rules. Another stack is a setting.
+// ponytail: path rules for Firebase, Supabase, Vercel, Drizzle (Turso or any SQL) and Expo, plus the person's own rules.
 export const advise = (changes: Change[], stack: Stack, rules: Rule[] = []): string[] => {
   const lines: string[] = []
   const paths = changes.map(c => c.path)
@@ -59,6 +59,34 @@ export const advise = (changes: Change[], stack: Stack, rules: Rule[] = []): str
 
     if (paths.some(p => p.startsWith('supabase/functions/'))) {
       lines.push('supabase functions deploy')
+    }
+  }
+
+  if (stack.drizzle) {
+    const migrations = added(/(?:^|\/)(?:drizzle|migrations)\/.+\.sql$/).filter(p => !p.startsWith('supabase/'))
+
+    if (migrations.length > 0) {
+      lines.push(`Apply by hand (a deploy will not): ${migrations.map(m => m.split('/').pop()).join(', ')}, with your migrate script (for example npm run db:migrate)`)
+    } else if (paths.some(p => /(?:^|\/)schema\.ts$|(?:^|\/)schema\/[^/]+\.ts$/.test(p))) {
+      lines.push('Schema changed but no migration was added: run drizzle-kit generate, then commit the migration')
+    }
+  }
+
+  if (stack.vercel) {
+    if (paths.includes('vercel.json')) {
+      lines.push('vercel.json changed: check crons, redirects and headers on the next deployment')
+    }
+
+    if (paths.some(p => /(?:^|\/)\.env[^/]*\.example$/.test(p))) {
+      lines.push('Env example changed: set any new variables in Vercel (vercel env add) before deploying')
+    }
+  }
+
+  if (stack.expo) {
+    const native = paths.filter(p => /^(?:app\.json|app\.config\.(?:ts|js)|eas\.json)$/.test(p))
+
+    if (native.length > 0) {
+      lines.push(`${native.join(', ')} changed: native config may need a new build (eas build), an OTA update is not enough`)
     }
   }
 

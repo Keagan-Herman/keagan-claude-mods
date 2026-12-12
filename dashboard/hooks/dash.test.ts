@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { agentRows, bar, describeCall, fmtDuration, fmtTokens, hitRate, resetsIn, topTools } from './dash'
+import { agentRows, bar, describeCall, fmtDuration, fmtTokens, hitRate, isCacheMiss, resetsIn, topTools } from './dash'
 
 test('numbers read well', () => {
   expect(bar(50, 10)).toBe('\u2588\u2588\u2588\u2588\u2588\u2591\u2591\u2591\u2591\u2591')
@@ -11,6 +11,10 @@ test('numbers read well', () => {
   expect(fmtTokens(250_000)).toBe('250K')
   expect(hitRate({ input_tokens: 10, cache_read_input_tokens: 90, cache_creation_input_tokens: 0 })).toBe(90)
   expect(hitRate({ input_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 })).toBe(0)
+  expect(isCacheMiss({ hit: 5, wrote: 180_000 })).toBe(true)
+  expect(isCacheMiss({ hit: 95, wrote: 30_000 })).toBe(false)
+  expect(isCacheMiss({ hit: 0, wrote: 3000 })).toBe(false)
+  expect(isCacheMiss({ hit: 0 })).toBe(false)
   expect(resetsIn(new Date(10_000 + 130 * 60_000).toISOString(), 10_000)).toBe('2h 10m')
   expect(resetsIn(undefined, 0)).toBe('')
   expect(topTools({ Bash: 5, Read: 9, Edit: 2, Grep: 1 })).toBe('Read 9, Bash 5, Edit 2')

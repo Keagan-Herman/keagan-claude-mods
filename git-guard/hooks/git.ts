@@ -4,13 +4,21 @@ import type { GitGuardAccount, GitGuardGit } from '../types'
 
 const OPTIONS = String.raw`(?:\s+(?:-C|-c|--git-dir|--work-tree|--namespace)\s+\S+|\s+--?\S+)*`
 
+// Shells that run a quoted command line: `bash -c "git push"`, `pwsh -Command '...'`, `cmd /c ...`.
+const NESTED = /\b(?:bash|sh|zsh|dash|pwsh|powershell(?:\.exe)?|cmd(?:\.exe)?)\s+(?:-\w+\s+)*(?:-[a-z]*c|\/c|-Command)\s+("[^"]*"|'[^']*')/gi
+
 // True when some command in the line is `git [options] <verb>`. Quoted text is
-// blanked first, so `git commit -m "push fix"` is not a push.
-export const gitVerb = (command: string, verb: string): boolean => {
+// blanked first, so `git commit -m "push fix"` is not a push, but a command line
+// handed to another shell in quotes is checked on its own.
+export const gitVerb = (command: string, verb: string, depth = 0): boolean => {
   const bare = command.replace(/"[^"]*"|'[^']*'/g, '""')
   const re = new RegExp(String.raw`^\s*git${OPTIONS}\s+${verb}\b`)
 
-  return bare.split(/[;&|\n]+/).some(part => re.test(part))
+  if (bare.split(/[;&|\n]+/).some(part => re.test(part))) {
+    return true
+  }
+
+  return depth < 2 && [...command.matchAll(NESTED)].some(m => gitVerb(m[1]!.slice(1, -1), verb, depth + 1))
 }
 
 // A comma-separated setting as one pattern, in any language. Matched anywhere in the text, so
@@ -24,6 +32,9 @@ export const wordsOf = (list: unknown, flags = 'iu'): RegExp | null => {
   return words.length > 0 ? new RegExp(words.join('|'), flags) : null
 }
 
+// "push" in a feature name is not a request to push: push notifications, push tokens, push-ups.
+const FEATURE = /\bpush[- ]?(?:notifications?|notifs?|messages?|tokens?|services?|subscriptions?|events?|api|providers?|channels?|ups?|buttons?|alerts?)\b/gi
+
 const NEGATED = /\b(?:don.?t|do not|never|not|no|without)\s+(?:\w+\s+)?(?:push|sync)\w*/gi
 
 // Did the person ask for a push? Only the head of the prompt counts (a paste
@@ -36,7 +47,7 @@ export const wantsPush = (text: string, x: PushWords = {}): boolean => {
     return false
   }
 
-  const head = text.slice(0, 400).replace(NEGATED, '').replace(x.no ?? /(?!)/g, '')
+  const head = text.slice(0, 400).replace(FEATURE, '').replace(NEGATED, '').replace(x.no ?? /(?!)/g, '')
 
   return /\bpush(?:ed|ing)?\b/i.test(head) || (x.push?.test(head) ?? false)
 }

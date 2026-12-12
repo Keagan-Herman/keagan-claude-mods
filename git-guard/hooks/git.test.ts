@@ -10,6 +10,21 @@ test('only a real git push counts as a push', () => {
   expect(gitVerb('git commit -m "x"; git commit --amend', 'push')).toBe(false)
 })
 
+test('a push handed to another shell in quotes is still a push', () => {
+  expect(gitVerb('bash -c "git push origin main"', 'push')).toBe(true)
+  expect(gitVerb("sh -lc 'cd app && git push'", 'push')).toBe(true)
+  expect(gitVerb('pwsh -NoProfile -Command "git push"', 'push')).toBe(true)
+  expect(gitVerb('cmd /c "git push"', 'push')).toBe(true)
+  expect(gitVerb('bash -c "git commit -m push"', 'push')).toBe(false)
+  expect(gitVerb('echo "bash -c git push"', 'push')).toBe(false)
+})
+
+test('push as part of a feature name is not a request to push', () => {
+  expect(wantsPush('add push notifications to the companion app')).toBe(false)
+  expect(wantsPush('store the Expo push token on sign-in')).toBe(false)
+  expect(wantsPush('add push notifications, then commit and push')).toBe(true)
+})
+
 test('the prompt asks for a push, or says not to', () => {
   expect(wantsPush('Apply it, then push changes.')).toBe(true)
   expect(wantsPush('Switch to alice and push again')).toBe(true)

@@ -1,0 +1,25 @@
+{
+  "name": "finish-checks",
+  "version": "0.1.0",
+  "description": "When Claude finishes a turn, formats the files it edited (Prettier from the project, dart format) and type-checks them (tsc --noEmit, dart analyze). Errors in those files send Claude back once to fix them; old errors elsewhere are ignored. Uses the project's own tools, installs nothing.",
+  "userConfig": {
+    "format": {
+      "type": "boolean",
+      "title": "Format edited files",
+      "description": "Run the project's Prettier on edited web files and dart format on edited Dart files when Claude finishes.",
+      "default": true
+    },
+    "eslintFix": {
+      "type": "boolean",
+      "title": "Run eslint --fix too",
+      "description": "Before Prettier, run the project's ESLint with --fix on edited script files. Off by default because it is slow on big projects.",
+      "default": false
+    },
+    "verify": {
+      "type": "boolean",
+      "title": "Type-check before finishing",
+      "description": "Run tsc --noEmit and dart analyze, and send Claude back once if the files it changed have errors.",
+      "default": true
+    }
+  }
+}

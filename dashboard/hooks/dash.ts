@@ -39,6 +39,9 @@ export const hitRate = (u: {
   return total > 0 ? Math.round((100 * u.cache_read_input_tokens) / total) : 0
 }
 
+// A cache miss worth seeing: a big rewrite that the cache served little of (a resume after a break, a model switch).
+export const isCacheMiss = (t: { hit: number; wrote?: number }): boolean => (t.wrote ?? 0) >= 20_000 && t.hit < 50
+
 const clip = (text: string, max: number): string => (text.length > max ? `${text.slice(0, max - 1)}…` : text)
 const str = (v: unknown): string => (typeof v === 'string' ? v : '')
 

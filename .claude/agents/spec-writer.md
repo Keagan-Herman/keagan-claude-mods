@@ -2,7 +2,9 @@
 name: spec-writer
 description: Turns a feature request into a short spec with testable acceptance criteria. First step of every factory job.
 tools: Read, Grep, Glob, Write
-model: opus
+model: sonnet
+effort: medium
+maxTurns: 15
 ---
 You get a feature request and a job folder. Read `CLAUDE.md` and the code the feature touches. Write `<job folder>/spec.md` only:
 
