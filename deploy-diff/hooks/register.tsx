@@ -25,9 +25,16 @@ const card = async ($: EngineInterface, rules: Rule[]): Promise<string[]> => {
       return []
     }
 
-    const [firebase, supabase] = await Promise.all([exists($, 'firebase.json'), exists($, 'supabase')])
+    const any = async (paths: string[]) => (await Promise.all(paths.map(p => exists($, p)))).some(Boolean)
+    const [firebase, supabase, vercel, drizzle, expo] = await Promise.all([
+      exists($, 'firebase.json'),
+      exists($, 'supabase'),
+      any(['vercel.json', '.vercel']),
+      any(['drizzle.config.ts', 'drizzle.config.js', 'drizzle.config.mjs']),
+      exists($, 'eas.json'),
+    ])
 
-    return advise(parseChanges(shown.stdout), { firebase, supabase }, rules)
+    return advise(parseChanges(shown.stdout), { firebase, supabase, vercel, drizzle, expo }, rules)
   } catch {
     return []
   }
