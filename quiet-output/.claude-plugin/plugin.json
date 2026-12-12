@@ -1,0 +1,21 @@
+{
+  "name": "quiet-output",
+  "version": "0.1.0",
+  "description": "Condenses long test, build, type-check, lint and install output before Claude reads it: errors and failures with two lines of context, plus the last lines, with the full log saved to a temp file. Exit codes are kept. Bash only.",
+  "userConfig": {
+    "maxLines": {
+      "type": "number",
+      "title": "Lines before condensing",
+      "description": "Output up to this many lines is passed through unchanged. Default 80.",
+      "default": 80,
+      "min": 20,
+      "max": 2000
+    },
+    "extraCommands": {
+      "type": "string",
+      "title": "Extra noisy commands",
+      "description": "Comma-separated command starts to condense too, for example: make test, ./scripts/check.sh",
+      "default": ""
+    }
+  }
+}

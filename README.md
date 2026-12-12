@@ -37,6 +37,14 @@ In the desktop app, where `/plugin` does not run: click + next to the prompt box
 | --- | --- |
 | `model-router` | Matches work to a model. Each subagent is sent to Haiku, Sonnet or Opus by what its task is (search and lookups to Haiku, ordinary building to Sonnet, debugging with an unknown cause, system or schema design, wide refactors, auth, payments and security reviews to Opus). Common words on their own, such as "plan", "design" or "why", no longer send work to Opus, with a toast naming the choice. Database, migration, deploy and push work is never sent to Haiku, nor is a long task. A model you named yourself, a fork or a teammate is left alone. When a type of agent has failed on Haiku twice it moves up to Sonnet. A band above the prompt (terminal, VS Code, desktop) says when your last prompt looked lighter or heavier than the model you are on; it can only advise, so you switch with `/model`. `/route` lists recent choices. Plain rules decide almost everything and cost no tokens; a request the rules cannot place goes to one small Haiku call, and anything still unclear runs on Sonnet. |
 
+## Token savers (standard hooks)
+
+These use Claude Code's standard hooks (a `hooks/hooks.json` and a small Node script) rather than the early-access mod API, so they work on any recent Claude Code with Node 18 or later on the PATH. Install them the same way as the mods.
+
+| Plugin | What it does |
+| --- | --- |
+| `quiet-output` | Before a noisy Bash command runs (tests, builds, `tsc`, lint, installs, `flutter test`, `dotnet build` and the like), wraps it so its output passes through a filter. Output over 80 lines is cut to the error and failure lines with two lines after each, plus the last 25 lines where the summary is, and a note gives the path of the full log in your temp folder. The exit code is kept. Commands that already pipe, watch, run in the background or contain `QUIET=0` are left alone. |
+
 ## Look-and-feel mods
 
 Each restyles one surface and passes everything else straight through, so installing all three is safe: each changes only the surface it is named for. Each has an on/off button above the prompt, and the choice is remembered. All styling is original: no artwork, logos or text from any game or series.
@@ -88,6 +96,7 @@ These are general versions. Installing is enough for all of them, and the ones t
 | `db-pin` | `accounts` (your Supabase accounts as `name=ENV_VAR` pairs), `supabaseCommand` (how to run the CLI if not `supabase`), `migrationCommand` (text that marks your migration script) |
 | `model-router` | `heavyWords`, `lightWords`, `mediumWords`, `riskyWords` |
 | `anime-desktop` | `backdropImage`, `scene` |
+| `quiet-output` | `maxLines` (output up to this many lines passes through, default 80), `extraCommands` (more command starts to condense, such as `make test`) |
 
 ### git-guard
 
@@ -115,6 +124,10 @@ The Supabase MCP server and the official Supabase plugin keep their own sign-in,
 
 It recognises Firebase (a `firebase.json` in the repo), Supabase (a `supabase` folder), Vercel (`vercel.json` or `.vercel`), Drizzle (`drizzle.config.ts`, `.js` or `.mjs`; migrations in a `drizzle/` or `migrations/` folder) and Expo (`eas.json`). For another stack, use the `rules` setting: `infra/ => terraform apply; charts/ => helm upgrade` adds that note to the card whenever a commit changes a path containing that text. Rules work with or without Firebase and Supabase.
 
+### quiet-output
+
+Nothing to set up beyond Node on the PATH. The wrapped command runs as `set -o pipefail; ( your command ) 2>&1 | node <plugin>/scripts/quiet.mjs`, so if you allow commands one by one, Claude Code may ask once about the `node` part. Prefix a command with `QUIET=0` (or ask Claude to) when you need every line. It condenses Bash only; on Windows that is Git Bash, which Claude Code uses for its Bash tool.
+
 ### anime-desktop: your own backdrop image
 
 In Claude Code settings, set the mod's `backdropImage` option to the absolute path of a `.jpg`, `.png` or `.webp` you have the right to use. The backdrop is an SVG that the desktop caps at about 128 KB, so the picture must be at most about 95 KB. Resize it first (for example 1280 pixels wide at moderate quality in WebP). If it is too big, the mod says so and uses the built-in scene. The `scene` option picks `burst`, `aura` or `stadium`. Do not commit images you do not own to this repository.
@@ -129,7 +142,7 @@ Copy the repo, change the files, then run `claude plugin validate <mod>` and `cl
 
 ## Checks
 
-Each mod has a small test file. Run `claude plugin test <mod>` and `claude plugin validate <mod>` inside the folder.
+Each mod has a small test file. Run `claude plugin test <mod>` and `claude plugin validate <mod>` inside the folder. The standard-hook plugins test with Node: `node --test quiet-output/scripts/*.test.mjs`.
 
 ## Software factory
 
